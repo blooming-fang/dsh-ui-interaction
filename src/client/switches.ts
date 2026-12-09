@@ -21,7 +21,7 @@ export const SWITCHES_NAMESPACE = 'dsh-ui-interaction'
 export interface FeatureSwitches {
   /** Model selector (with its native options slot), sidebar panel grid and CTA, site-wide motion, logo removal. */
   interaction: boolean
-  /** Warm-paper palette and the composer's highlight ring. */
+  /** Light and dark palettes and the composer's highlight ring. */
   appearance: boolean
 }
 

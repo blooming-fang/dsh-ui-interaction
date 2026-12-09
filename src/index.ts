@@ -20,7 +20,7 @@ import type { Volatile } from '@deepseek-ai/cordis'
 export interface Config {
   /** Model picker (with its native options slot), sidebar grid and CTA, motion layer, brand retouch. */
   interaction: Volatile<boolean>
-  /** Warm-paper palette, type and radius scale, composer highlight ring. */
+  /** Light and dark palettes, type and radius scale, composer highlight ring. */
   appearance: Volatile<boolean>
 }
 
