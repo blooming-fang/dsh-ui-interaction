@@ -13,9 +13,9 @@
  * outside the direct-parent continuation path.
  *
  * Alongside the model picker, the plugin re-skins the GUI with its own
- * appearance theme (`theme.ts`): a warm-paper design-token palette stacked onto
+ * appearance theme (`theme.ts`): light and dark design-token palettes stacked onto
  * the ui-theme alias layer through `ctx.theme.overrideTokens`, with its
- * typography and radius scale carried by a plugin-owned stylesheet. A further
+ * typography, radius scale and syntax colors carried by a plugin-owned stylesheet. A further
  * stylesheet (`sidebar-panels.ts`) folds the sidebar's global panel list into a
  * two-column grid so the workspace list keeps the height. A motion layer
  * (`motion.ts`) finally gives hover/focus states a base transition, which the
@@ -294,8 +294,8 @@ export function apply(ctx: ClientContext): void {
     stops.push(() => { void tokens.dispose() })
 
     // Composer frame: the message input's edge is only a 0.5px hairline in the
-    // same tone as its fill, which disappears on the warm-paper palette. This
-    // adds a coral ring (outline, so no layout change) that deepens on focus.
+    // same tone as its fill. Add a brand-colored ring (outline, so no layout
+    // change) that deepens on focus.
     stops.push(ctx.effect(() => applyComposerFrame(), 'dsh-ui-interaction: composer frame'))
 
     return () => { for (const stop of stops.reverse()) stop() }

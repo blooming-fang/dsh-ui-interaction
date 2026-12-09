@@ -8,9 +8,9 @@
 
 **当前已实现的功能**：
 1. **模型选择器优化** —— 把 composer 的模型选择从「单一按提供商分组的大列表」改成「先提供商、后模型」的两级下钻。
-2. **暖纸质外观主题** —— 把一整套设计令牌（珊瑚橙主色 `#cc785c` + 暖米白画布 `#f5f0e4` + 同族暖炭黑暗色面）通过 ui-theme 的 `ctx.theme.overrideTokens` 压进别名令牌层，配套 StyreneB / Inter / JetBrains Mono 字体栈与更克制的圆角刻度；亮/暗两套值成对给出，一处注册覆盖两种配色。
+2. **外观主题** —— Claude 风格亮色使用 `#F7F6F3` 画布、`#A3442B` 主色；暗色使用 `#262624` 画布、`#D97757` 主色。配色通过 ui-theme 的 `ctx.theme.overrideTokens` 成对注册，字体栈与圆角刻度不变。
 3. **侧边栏面板两列网格** —— 把左侧栏顶部的全局面板行（插件 / Superagent / 自动化任务 / 我的工作台 / 更多）从单列改成两列网格，5 个面板从 5 行压到 3 行，省下的高度全给下面的工作区列表。
-4. **侧栏「新会话」主按钮** —— 把新会话按钮从「中性底 + 发丝线」改成与 composer 发送按钮同一套珊瑚橙色值（`button-info-fill` / `button-info-hover` + 白字）。
+4. **侧栏「新会话」主按钮** —— 把新会话按钮从「中性底 + 发丝线」改成与 composer 发送按钮同一套珊瑚橙色值（`button-info-fill` / `button-info-hover` / `label-on-color`）。
 5. **输入框高亮描边** —— composer 的边界原本只是和卡片底色同调的 0.5px 发丝线（`--dsw-elevation-soft`），在暖米色主题上几乎看不见；加一圈珊瑚色 `outline` 环，输入时加深。
 6. **全站过渡动效** —— 产品里 743 条会改颜色的状态规则只有 87 条（11.7%）声明了 `transition`，primitives 的 Button / Input / Menu / Pill / Tag / Tooltip 一条都没有，hover 与 focus 都是单帧硬切。本层补上这个底座：只过渡颜色/阴影/透明度（几何零改动），所有选择器包在 `:where()` 里让特异性归零，整体挂在 `prefers-reduced-motion: no-preference` 下，并在换明暗主题的两帧里自动停手（主题切换仍是瞬时换色，不会变成整页淡入）。
 7. **品牌改版** —— 去掉 DeepSeek 的鲸鱼/鱼形 logo，**品牌文字保持不变**：隐藏 `FishLogo`（侧栏品牌 mark slot 的折叠态工具栏与展开态头部、新会话英雄区的动态鱼形头图），保留侧栏 `sidebar.brand.name` 的无 logo wordmark 文字。
@@ -40,7 +40,7 @@
 整包的每一项优化都归入**两个开关**之一，用户在「插件」页本包自己的页面里独立开关：
 
 - **交互与结构（`interaction`）** —— 两级模型选择器（含 `conversation.input.model.options` 原生选项槽）、侧栏两列面板网格、珊瑚色「新会话」主按钮、全站过渡动效、去掉 logo 的品牌改版。
-- **外观主题（`appearance`）** —— 暖纸质配色令牌、字体与圆角刻度、composer 珊瑚色高亮描边。
+- **外观主题（`appearance`）** —— Claude 风格亮暗配色、字体与圆角刻度、composer 主色描边。
 
 - **值住在 Host 配置里** —— 主机端 `src/index.ts` 声明 `Config`（两个 `volatile` 布尔）。Host 把本包这一行投影成设置命名空间 `dsh-ui-interaction`；浏览器端只通过 `ctx.configForms.get('dsh-ui-interaction')` 读写。写入会改写 profile 里本包那一行的 `config`，`volatile` 让 fiber 立即重解配置，接受后的 section 再经设置镜像回流到浏览器，所以一次拨动就是**即时挂载/拆除**：不重启、不重装、不刷新。
 - **两个开关默认都开** —— `z.boolean().default(true)`：没写过 section 的安装行为与「没有开关的版本」完全一致；Host 根本不提供该命名空间（旧版 dsh、或不在 web profile）时，前端落在默认值，功能照旧全开，而不是静默消失。
@@ -56,17 +56,19 @@
 - 同一时刻只允许一个写入在途；卡片在写入期间必须把行置为 disabled（revision fence 只能有一个持有者）。
 - 任何新功能都要落进 `gateSwitch` 的两组之一，**不得**在 `apply` 顶层直接 `ctx.effect` 挂载功能；关闭一组必须能完整拆除（样式表、令牌层、slot 注册、服务、命令贡献都不残留）。
 
-## 当前功能：暖纸质外观主题（theme.ts）
+## 当前功能：亮暗外观主题（theme.ts）
 
-`dsh-ui-interaction` 在浏览器端挂一层**外观主题**（`theme.ts`）：把一整套设计令牌（珊瑚橙主色 + 暖米白画布 + 同族暖炭黑暗色面）折进 ui-theme 的别名令牌层，全站换肤而不改任何组件。
+`dsh-ui-interaction` 在浏览器端挂一层**外观主题**（`theme.ts`）：亮色和暗色分别按用户提供的 Claude 风格 JSON 映射到 ui-theme 别名，无需替换宿主组件。
 
 - **接入缝隙** —— ui-theme（`@deepseek-ai/dsh-client-ui-theme`）是 `--dsw-*` 令牌样式表与配色的唯一权威，并向第三方开放 `ctx.theme`：`overrideTokens(source, { light, dark })` 把一个令牌图层压在当前主题之上（同一 source 再次调用即整层替换）。本包在 `apply` 里 `ctx.inject(['theme'], …)` 取得该服务，用 `overrideTokens('dsh-ui-interaction', THEME_TOKENS)` 注册，随 effect 卸载撤下。**亮/暗两值成对给出**，所以一层即覆盖两种配色，且不夺走用户的光照偏好（light / dark / system 仍由 Settings 决定）。
-- **两个半边** —— `applyThemeTokens(theme)` 注册颜色层；`applyThemeStyle()` 注入插件自带样式表，承载令牌层表达不了的部分（`:root` 级默认字体栈、圆角刻度、markdown 标题衬线）。二者都在 `apply` 的 `ctx.effect` 中挂载。
-- **令牌落到哪** —— 由 ui-theme 自己的 presenter 写进 `body` 的内联自定义属性（`body.style.setProperty`），本模块只提供字面值，不自己拼 DOM 或写全局 CSS 颜色。
-- **调色板（单一数据源 `THEME_TOKENS`）** —— 亮色：画布 `#f5f0e4`、抬升面 `#efe9db` / `#e9e1d1` / `#e1d7c4`、文字阶梯 `#141413` → `#3d3d3a` → `#6c6a64` → `#857f74`、发丝线 `#dfd5c5` / `#e6ddcd`、主色 `#cc785c`（按下 `#a9583e`、禁用 `#e3dacb`）；暗色：画布 `#1e1c18`、抬升面 `#26231e` / `#2c2924` / `#35312a`、文字 `#efebe4` / `#a8a49c` / `#918d84`，主色仍为珊瑚橙（暖炭黑上 5.5:1），需要「贴在暗画布上的强调色」时用浅珊瑚 `#e0997c`。
-- **降眩光（按用户反馈调过一版）** —— 设计系统的原色 `#faf9f5` 画布（相对亮度 0.947）铺满整屏聊天区时偏白偏刺眼，因此整条阶梯统一下压约 7% 亮度并保持同一暖色相：亮色画布 0.947 → **0.873**（`#f5f0e4`），抬升面随之下压，正文对比度反而升高（body 10.34:1 → 9.58:1 仍远高于 AA，墨色 17.5:1 → 16.2:1）；暗色则反向处理：画布从 `#181715`（0.008）抬到 `#1e1c18`（0.010）减轻「黑洞感」，最亮文字从 `#faf9f5` 降到 `#efebe4`（15.2:1 → 14.7:1），大块浅字不再那么扎眼。**任何后续调色都应保持这两条：亮色大面积背景 L ≤ 0.88，暗色正文亮度不高于 `#efebe4` 档。**
+- **两个半边** —— `applyThemeTokens(theme)` 注册颜色层；`applyThemeStyle()` 注入插件自带样式表，承载令牌层表达不了的部分（默认字体栈、圆角刻度、Markdown 标题衬线、聊天与语法高亮）。二者都在 `apply` 的 `ctx.effect` 中挂载。
+- **令牌落到哪** —— 由 ui-theme 自己的 presenter 写进 `body` 的内联自定义属性（`body.style.setProperty`），别名配色不由本模块直接写入 `body.style`。
+- **亮色配色** —— 参考色值集中在 `theme.ts` 的 `L`：画布 `#F7F6F3`、侧栏 `#F0EFEB`、卡片与弹层 `#FFFFFF`、正文 `#2A2925`、主色 `#A3442B`、按钮前景 `#FFFFFF`。保留参考值，不套用旧暖纸质主题的亮度上限。编辑/文档预览面 `#FBFAF8` 与聊天代码块 `#F3F2EE` 需区分。
+- **暗色配色** —— 参考色值集中在 `theme.ts` 的 `D`，按用途映射到 `THEME_TOKENS`：画布 `#262624`、侧栏 `#20201E`、卡片与弹层 `#30302D`、正文 `#E3DFD6`、主色 `#D97757`、按钮前景 `#201914`、链接 `#EDA184`。降眩光约束仍适用，`#FAF9F5` 仅用于聊天粗体，不用作常规正文。PDF 的文字选择背景必须保持半透明，否则会遮住底下的 PDF 字形。
+- **亮暗附加样式** —— 通过宿主的 `body[data-ds-dark-theme]` 与 `body:not([data-ds-dark-theme])` 分开指定。只有现有 Shiki CSS 变量以及聊天粗体、内联代码文字、文本选区等没有对应 DSH 别名的部分走插件样式表；保留 Shiki 自己的语法分组和字形，不加载 TextMate 主题文件。不为没有对应表面的参考 token 创建空别名。
 - **覆盖到的令牌组** —— 页面/抬升面与遮罩、发丝线 1–4、文字阶梯（primary / secondary / tertiary / caption / dimmed / foreground / inverted / shimmer）、品牌与按钮（primary / contrast / elevated / floating / ghost / tool-bar，其中 `button-info-fill` 就是发送按钮）、交互水洗、语义状态（business / error / success / warn / idle）、链接、markdown 与代码（code-block / banner / inline-code / tag / citation / segment）、diff 底色、feature 面（`specific-sidebar-fill`、`specific-bubble`、`specific-input-major`、selector / tip / `menu-surface-fill` / `menu-group-header-fill` / settings-card，落在 surface-card 上）、滚动条、switch 拇指、toast / tooltip、onboarding、四个阴影令牌，以及两处 thinking 渐变。
-- **排版** —— 设计系统是「编辑体衬线标题 + humanist sans 正文」的拆分，在 `html:root` 上落三套栈：`--dsh-font-family-text-default` = StyreneB / Inter / Roboto / 系统中西文回落；`--dsh-font-family-code-default` = JetBrains Mono / SF Mono / Consolas；`--dsw-font-family-brand` = Copernicus / Tiempos Headline / **Cormorant Garamond** / EB Garamond / Garamond / Times New Roman / 中文衬线（宋体、Noto Serif CJK）。
+- **排版** —— 设计系统是「编辑体衬线标题 + humanist sans 正文」的拆分，在 `html:root` 上落三套栈：`--dsh-font-family-text-default` = StyreneB / Inter / Roboto / 系统中西文回落；`--dsh-font-family-code-default` = JetBrains Mono / SF Mono / Fira Code / Consolas / monospace；`--dsw-font-family-brand` = Copernicus / Tiempos Headline / **Cormorant Garamond** / EB Garamond / Garamond / Times New Roman / 中文衬线（宋体、Noto Serif CJK）。
+- **代码行高** —— 标准代码块和文本预览走 `--dsw-font-markdown-code-block`，行高为字号的 `1.6` 倍。简写放在 `html body` 上，仍从宿主读取 `--dsh-code-font-size` 与 `--ds-font-family-code`，不接管用户字体/字号，也不覆盖内联代码、终端或 diff 的独立行高度量。
 - **标题的编辑体规则** —— markdown 标题（`[data-chat-flow] h1…h4`）走 display 衬线，并强制 **`font-weight: 400`**（设计系统明确「display 字重永不加粗」）与逐级收紧的负字距（h1 -1px / h2 -0.5px / h3-h4 -0.3px）。缺了负字距，衬线标题会立刻变得不像这套设计。
 - **圆角刻度** —— `--dsw-radius-xs … xl` 与 `--dsw-radius-panel` = 4 / 6 / 8 / 12 / 16 / 16px（design system 的 rounded 刻度，比平台默认紧一档）。用 `html:root` 而非 `:root` 是为了**不依赖样式表注入顺序**地压过 ui-theme 的 `:root` 声明。
 - **层级靠色块，不靠阴影** —— 另覆盖四个阴影令牌（`--dsw-shadow-lv1` / `-lv1-blur` / `-lv2` / `-lv3`）为**暖墨低透明度**阴影，保留必要的浮起分离，但不引入中性黑的重投影；深度主要由 `--dsw-alias-bg-layer-*` 的米色阶与暗色阶提供。
@@ -75,7 +77,7 @@
 - **不 import ui-theme 的类型** —— 已安装闭包里 `dsh-client-ui-theme` 不带 `.d.ts`，所以 `theme.ts` 用本地结构类型 `ThemeTokenHost`（只含 `overrideTokens` 一个成员）描述取到的服务面，既拿到类型也不制造一个假的类型依赖。
 
 **不可回退的不变量**：
-- 主题只能通过 `ctx.theme.overrideTokens` 这个扩展点叠加；**不得**直接改 ui-theme 的令牌样式表，也不得替换它的 presenter。
+- DSH 别名只能通过 `ctx.theme.overrideTokens` 叠加；**不得**直接改 ui-theme 的令牌样式表，也不得替换它的 presenter。没有别名的附加色值只挂在「外观主题」自有样式表下，并按宿主明暗状态分别生效。
 - 每个令牌必须给出 `{ light, dark }` 成对值（ui-theme 会校验，裸字符串直接抛错）；给单值会让用户切换配色后不可读。
 - 令牌名必须是 ui-theme 里真实存在的 `--dsw-*` 名；拼错会被静默忽略，表现为某块表面没跟着换色。
 - 这是纯呈现：不接入数据、slot 或命令，不产生任何 model-visible 输入，**不得**触发会话事件。
@@ -104,23 +106,23 @@
 
 ## 当前功能：侧栏「新会话」主按钮（sidebar-cta.ts）
 
-左侧栏的新会话按钮原本是「中性底（`--dsw-alias-button-elevated-fill`）+ 1px 发丝线 + 墨色文字」，和下面的面板行长得太像，不像是这一列的主操作。本层把它换成 **composer 发送按钮的同一套色值**：填充 `--dsw-alias-button-info-fill`（珊瑚橙）、文字纯白、hover `--dsw-alias-button-info-hover`。两个主操作因此共用同两个令牌，主题改色时一起走。
+左侧栏的新会话按钮原本是「中性底（`--dsw-alias-button-elevated-fill`）+ 1px 发丝线 + 墨色文字」，和下面的面板行长得太像，不像是这一列的主操作。本层把它换成 **composer 发送按钮的同一套色值**：填充 `--dsw-alias-button-info-fill`（珊瑚橙）、前景 `--dsw-alias-label-on-color`（亮色白、暗色深墨；旧宿主缺该令牌时回退到白）、hover `--dsw-alias-button-info-hover`。两个主操作随主题一起改色。
 
 - **挂载方式** —— `apply` 通过 `ctx.effect` 调用 `applySidebarCta()`，注入纯 CSS 样式表（与 `applySidebarPanelGrid` / `applyDshBranding` 同款）；卸载时移除。
 - **稳定选择器** —— `body [class$="_newSession"]:not([class*="_collapsed"] *)`：这里刻意用 **`$=` 后缀**而不是片段匹配，因为同一个前缀家族里还有 `…_newSessionLabel` / `…_newSessionContent` / `…_newSessionShortcut`，用 `*=` 会把它们一起染成珊瑚底。`body` 前缀把特异性抬到 (0,2,0) 以压过 ui-sidebar 的 `[data-platform=darwin]` 与轨道规则，**不用 `!important`**。
 - **只作用于展开态** —— 折叠轨道里同一个按钮是 36×36 无边框图标，铺珊瑚橙会变成一块重色点，因此排除。
-- **不改变形状** —— 只换色值：圆角、尺寸、内边距、快捷键提示条都还是 ui-sidebar 自己的；hover 时右侧的快捷键 chip 也染成白色（原本是三级文字色）。
+- **不改变形状** —— 只换色值：圆角、尺寸、内边距、快捷键提示条都还是 ui-sidebar 自己的；右侧的快捷键 chip 也继承主按钮前景（原本是三级文字色）。
 - **纯装饰** —— 不接入数据、slot 或命令，不产生任何 model-visible 输入，**不得**触发会话事件。
 
 **不可回退的不变量**：
-- 色值必须与 composer 发送按钮同源（`--dsw-alias-button-info-fill` / `-hover` + 白字），**不得**写死新的十六进制色。
+- 色值必须与 composer 发送按钮同源（`--dsw-alias-button-info-fill` / `-hover` 与 `--dsw-alias-label-on-color`），**不得**写死新的十六进制色。
 - 只作用于展开态；折叠轨道的图标按钮**不得**被填充。
 - 定位必须用 local 名后缀，**不得**依赖 hashed 前缀；也**不得**靠 `!important` 抢层级。
 - 这是纯呈现：不接入数据、slot 或命令，不产生任何 model-visible 输入，**不得**触发会话事件。
 
 ## 当前功能：输入框高亮描边（composer-frame.ts）
 
-composer 的卡片**没有 CSS 边框**：它的边是共享的 elevation 发丝线（`--dsw-elevation-soft` 里的 `0 0 0 .5px`，颜色 `--dsw-alias-border-l2`），和卡片填充 `--dsw-specific-input-major` 是同一档暖米色。在暖纸质主题上这条 0.5px 几乎不可见，输入框读不出「输入框」的形状。本层给它加一圈 **珊瑚色高亮环**，聚焦时加深。
+composer 的卡片**没有 CSS 边框**：它的边是共享的 elevation 发丝线（`--dsw-elevation-soft` 里的 `0 0 0 .5px`，颜色 `--dsw-alias-border-l2`），和卡片填充 `--dsw-specific-input-major` 都是低对比度的中性色。这条 0.5px 线单独使用时容易看不清。本层给它加一圈 **珊瑚色高亮环**，聚焦时加深。
 
 - **用 `outline` 而不是 `border`** —— `border` 会占布局（卡片会变胖 4px、内容重排）；`outline` 不参与布局，且会跟随 `border-radius`，用 `outline-offset: -1px` 压在原发丝线上，尺寸零变化。
 - **颜色与主题同源** —— 环色是 `color-mix(in srgb, var(--dsw-alias-brand-primary) N%, var(--dsw-specific-input-major))`（静止 65%、聚焦 90%）：把珊瑚橙与卡片自身的填充混合，亮色下是暖珊瑚棕、暗色下是压深的珊瑚，两套配色都成立，且主题换色时自动跟随。
@@ -224,7 +226,7 @@ dsh-ui-interaction/
 │       ├── describe.ts   # 行 id 与内置模型描述的本地化（popup 与席位共用）
 │       ├── slots.ts      # 席位的注入面类型
 │       ├── locales.ts    # `model` 命名空间字典
-│       ├── theme.ts      # 暖纸质外观主题：调色板、ui-theme 令牌层、字体与圆角样式表
+│       ├── theme.ts      # 外观主题：亮暗调色板、ui-theme 令牌层、排版与亮暗语法高亮样式表
 │       ├── sidebar-panels.ts # 侧边栏全局面板两列网格（纯 CSS）
 │       ├── sidebar-cta.ts   # 侧栏「新会话」主按钮：与发送按钮同色值
 │       ├── composer-frame.ts # 输入框珊瑚色高亮描边（outline，零布局）

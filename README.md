@@ -11,7 +11,7 @@
 | 开关 | 管什么 |
 | --- | --- |
 | **交互与结构** | 两级「提供商 → 模型」选择器（含原生模型菜单选项槽）、侧栏两列面板网格、珊瑚色「新会话」主按钮、全站过渡动效、去掉 logo 的品牌改版 |
-| **外观主题** | 暖纸质配色令牌、字体与圆角刻度、composer 输入框的珊瑚色高亮描边 |
+| **外观主题** | Claude 风格亮暗配色、字体与圆角刻度、composer 输入框的主色描边 |
 
 - **值存在 profile 里** —— 两个开关是本包在 profile 中的插件配置（Host 把它投影成设置命名空间 `dsh-ui-interaction`），不是浏览器 localStorage；因此换浏览器、换设备都跟着走，也可以手改 profile 里的那一行。
 - **拨一下即时生效** —— 写入走 Host 设置文档，配置重新解析后把值回流到浏览器：关掉一组就立刻撤下该组的样式表、令牌层、slot 注册、服务与命令贡献，打开就立刻挂回。不需要重启 dsh、也不需要重装插件。
@@ -37,16 +37,15 @@ Esc 逐层返回（模型 → 提供商 → 根 → 关闭）。`/model` 命令�
 
 此修复不重新启用此前回退的新增动效或滚动条模块。按要求仅构建打包，不运行测试、不自动安装。
 
-### 外观主题：暖纸质（warm paper）
+### 外观主题：Claude 风格亮暗配色
 
-把一整套设计令牌（珊瑚橙主色 + 暖米白画布 + 同族暖炭黑暗色面）折进 ui-theme 的别名令牌层，整个 GUI 一键换肤，不改任何组件：
+亮色与暗色分别使用对应参考 JSON 的色值，并映射到 DSH 的主题令牌。不替换宿主组件，也不改变默认明暗偏好。
 
-- **主色** —— 珊瑚橙 `#cc785c`（按下态 `#a9583e`、禁用态 `#e6dfd8`），用作品牌色、主按钮填充、发送按钮、链接、选中态与焦点环。
-- **亮色面** —— 画布 `#f5f0e4`；三级米色抬升面 `#efe9db` / `#e9e1d1` / `#e1d7c4`；文字阶梯 `#141413` → `#3d3d3a` → `#6c6a64` → `#857f74`；发丝线 `#dfd5c5` / `#e6ddcd`。
-- **暗色面** —— 画布 `#1e1c18`；抬升面 `#26231e` / `#2c2924` / `#35312a`；文字 `#efebe4` / `#a8a49c` / `#918d84`；主色仍为珊瑚橙（在暖炭黑上 5.5:1），强调文字改用浅珊瑚 `#e0997c`。
-- **不刺眼** —— 比设计系统原值整条下压约 7% 亮度（画布 `#faf9f5` → `#f5f0e4`，相对亮度 0.947 → 0.873），暖色相不变、正文对比度反而更高；暗色则把画布抬高一点、最亮文字从纯白降到 `#efebe4`，避免「纯黑 + 纯白」的硬对比。
-- **纳入主题的表面** —— 页面/卡片/弹层/菜单（半透明暖米白 + 背景模糊）、侧栏、用户气泡、composer 输入卡、markdown 代码块与内联代码、diff 底色、滚动条、toast/tooltip、设置卡片，以及会话状态色（成功/警告/错误）全部随调色板走。
-- **排版** —— 复刻设计系统的「编辑体衬线标题 + humanist sans 正文」拆分：正文/界面用 StyreneB / Inter（回落系统中西文字体），代码用 JetBrains Mono / SF Mono；markdown 标题与品牌文字用 Copernicus / Tiempos Headline（回落 Cormorant Garamond / EB Garamond / Garamond，中文回落宋体），并强制 **衬线字重 400 + 负字距**（h1 -1px / h2 -0.5px / h3-h4 -0.3px）——设计系统里 display 字重永不加粗。
+- **亮色** —— 画布 `#F7F6F3`、侧栏 `#F0EFEB`、卡片和弹层 `#FFFFFF`、边线 `#DCDAD4`。正文 `#2A2925`，次要文字 `#524E48`；陶土红主色 `#A3442B` 搭配白色按钮前景，链接用 `#91402B`。
+- **暗色** —— 炭灰画布 `#262624`、侧栏 `#20201E`、卡片和弹层 `#30302D`、边线 `#494840`。正文 `#E3DFD6`，次要文字 `#B9B3A7`；珊瑚橙 `#D97757` 搭配按钮前景 `#201914`，链接用 `#EDA184`。
+- **聊天与代码** —— 亮色用户气泡 `#EDECE8`、代码块 `#F3F2EE`、文档预览 `#FBFAF8`；暗色用户气泡 `#33322E`、代码块和文档预览 `#1A1A19`。两种模式下的粗体、内联代码、文字选区，以及 diff 的增删背景、行号槽和标记都使用相应参考色。
+- **语法高亮** —— DSH 的 Shiki 渲染按现有类别映射注释、关键字、字符串、常量、参数、函数、标点与链接颜色；不导入独立的 TextMate 主题，不改变语法分组或字体样式。参考 JSON 中没有 DSH 对应入口的工作树、标签栏、Git 标记和额外图表系列不会新建。
+- **排版** —— 复刻设计系统的「编辑体衬线标题 + humanist sans 正文」拆分：正文/界面用 StyreneB / Inter（回落系统中西文字体），代码默认依次使用 JetBrains Mono / SF Mono / Fira Code / Consolas / monospace，标准代码块和文本预览的行高为字体大小的 1.6 倍；markdown 标题与品牌文字用 Copernicus / Tiempos Headline（回落 Cormorant Garamond / EB Garamond / Garamond，中文回落宋体），并强制 **衬线字重 400 + 负字距**（h1 -1px / h2 -0.5px / h3-h4 -0.3px）——设计系统里 display 字重永不加粗。
 - **圆角** —— 采用设计系统更克制的一档：4 / 6 / 8 / 12 / 16px。
 - **层级靠色块** —— 覆盖四个阴影令牌为暖墨低透明度阴影，深度主要由米色/暗色阶提供，不引入中性黑重投影（设计原则：color-block first, shadow rare）。
 - **跟随用户偏好** —— 亮/暗（含 `system`）仍由 Settings 决定，主题只覆盖颜色与字形，不会抢走用户选择；用户自选字体依旧优先于主题默认字体栈。
@@ -65,7 +64,7 @@ Esc 逐层返回（模型 → 提供商 → 根 → 关闭）。`/model` 命令�
 
 ### 侧栏「新会话」主按钮
 
-新会话按钮不再用「中性底 + 发丝线」，改为与 composer 发送按钮**同一套色值**：珊瑚橙填充（`--dsw-alias-button-info-fill`）、白色文字与图标、hover 走 `--dsw-alias-button-info-hover`。两个主操作共用同两个令牌，主题换色时一起走；形状、尺寸、快捷键提示条都不动，折叠轨道的图标按钮也不受影响。
+新会话按钮不再用「中性底 + 发丝线」，改为与 composer 发送按钮**同一套色值**：主色填充（`--dsw-alias-button-info-fill`）、`--dsw-alias-label-on-color` 前景（亮色白，暗色深墨）与 `--dsw-alias-button-info-hover` 悬停色。两个主操作随主题一起换色；不改几何或折叠轨道。
 
 ### 输入框高亮描边
 
@@ -123,7 +122,7 @@ dsh plugin --profile web add dsh-ui-interaction
 
 本包是一个双面（dual-face）包：其 `cordis.patch.yml` 禁用被替换的内置表面行（当前为 `ui-model-selection`）并插入本包自己的行；`dsh.client` 浏览器端在同一 slot/命令上提供替换实现。就当前模型选择器而言：两个入口（composer 席位与 `/model`）共享一份按会话的模型目录——由「Host 代次共享的模型目录 `remote.session.modelCatalog()`」与「本会话持久化的 `modelSelection` projection」合成，提交走 `remote.session.selectModel`；任一端做出的切换都会反映到另一端，语义与内置版本一致。
 
-外观主题则挂在 ui-theme 的官方扩展点上：`apply` 通过 `ctx.inject(['theme'], …)` 取到 ui-theme 的 `ctx.theme` 服务，用 `overrideTokens(source, { light, dark })` 压上一层令牌（每个令牌都给出亮/暗两个值，因此一层覆盖两种配色），由 ui-theme 自己的 presenter 写进 `body` 的内联自定义属性；另有一张插件自带样式表承载 `:root` 级默认字体栈、圆角刻度与 markdown 标题的衬线字体。整层随插件卸载一起撤下。
+外观主题则挂在 ui-theme 的官方扩展点上：`apply` 通过 `ctx.inject(['theme'], …)` 取到 ui-theme 的 `ctx.theme` 服务，用 `overrideTokens(source, { light, dark })` 压上一层令牌（每个令牌都给出亮/暗两个值，因此一层覆盖两种配色），由 ui-theme 自己的 presenter 写进 `body` 的内联自定义属性；另有一张插件自带样式表承载默认字体、圆角、Markdown 标题，以及没有 DSH 别名的聊天与语法着色规则。整层随插件卸载一起撤下。
 
 ## 开发者
 
@@ -134,7 +133,7 @@ dsh plugin --profile web add dsh-ui-interaction
 - `src/client/directory.ts` 与 `service.ts` —— 共享的按会话目录与 `modelDirectories` 服务。
 - `src/client/catalog.ts` —— Host 代次共享的模型目录（`remote.session.modelCatalog()`）。
 - `src/client/describe.ts` —— 行 id 与内置模型描述的本地化。
-- `src/client/theme.ts` —— 暖纸质外观主题：调色板（亮/暗成对）、ui-theme 令牌图层与字体/圆角样式表。
+- `src/client/theme.ts` —— 外观主题：亮暗成对的 ui-theme 令牌，以及排版与亮暗语法高亮样式表。
 - `src/client/sidebar-panels.ts` —— 侧边栏全局面板的两列网格（纯 CSS，仅展开态）。
 - `src/client/sidebar-cta.ts` —— 侧栏「新会话」主按钮：与发送按钮同色值（纯 CSS，仅展开态）。
 - `src/client/composer-frame.ts` —— 输入框珊瑚色高亮描边（outline，零布局）。

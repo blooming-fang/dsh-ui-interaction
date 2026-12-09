@@ -4,10 +4,8 @@
  * one-pixel hairline, ink label — which reads as one more row next to the panel
  * list rather than as the column's primary action. This layer paints it with the
  * composer's send button palette instead: the coral `button-info-fill` as the
- * fill, white as the label, and `button-info-hover` on hover.
- *
- * Both surfaces therefore read from the same two tokens, so the theme stays the
- * single source of the color and a future re-tint moves both together.
+ * fill, `label-on-color` for the label, and `button-info-hover` on hover. Both
+ * surfaces therefore get their colors from the same theme tokens.
  *
  * Scope: the expanded column only. In the collapsed rail the same button is a
  * 36x36 borderless icon button (`…_collapsed` on the sidebar root), where a
@@ -35,16 +33,16 @@ export const SIDEBAR_CTA_CSS = [
   /* Same fill as the composer's send button. */
   '  background: var(--dsw-alias-button-info-fill);',
   '  border-color: transparent;',
-  /* The send button pairs the coral with white; keep the pair identical. */
-  '  color: #ffffff;',
+  /* Match the send button, with the old white fallback for hosts without the token. */
+  '  color: var(--dsw-alias-label-on-color, #fff);',
   '}',
   BUTTON + ':hover {',
   '  background: var(--dsw-alias-button-info-hover);',
   '}',
   /* The shortcut chip sits inside the label at hover; on coral it needs the
-     same white ink rather than the tertiary label color. */
+     same ink as the label rather than the tertiary label color. */
   BUTTON + ' [class$="_newSessionShortcut"] {',
-  '  color: #ffffff;',
+  '  color: inherit;',
   '}',
   '',
 ].join('\n')

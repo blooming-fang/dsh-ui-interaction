@@ -3,11 +3,10 @@
  *
  * The composer card carries no CSS border at all — its edge is the shared
  * elevation hairline (`--dsw-elevation-soft` draws `0 0 0 .5px` in
- * `--dsw-alias-border-l2`), which is the same warm tone as the card fill
- * (`--dsw-specific-input-major`). On the warm-paper theme that 0.5px line is
- * barely distinguishable, so the field does not read as a field.
+ * `--dsw-alias-border-l2`). That soft hairline can be hard to distinguish from
+ * the card fill (`--dsw-specific-input-major`).
  *
- * This layer adds a coral ring around the card and deepens it while the card has
+ * This layer adds a brand-colored ring around the card and deepens it while the card has
  * focus. An `outline` is used on purpose: it paints over the existing hairline
  * and follows the card's border radius, but takes no space in layout, so the
  * composer cannot change size when the ring appears. The ring colour is mixed

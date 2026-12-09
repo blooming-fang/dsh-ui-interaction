@@ -1,6 +1,6 @@
 /* Bundle configuration card (Plugins page, this bundle's own page): a titled
  * block of switch rows. Tokens only, so the card follows the active theme —
- * including this plugin's own warm-paper override. */
+ * including this plugin's own light and dark palette overrides. */
 
 .card {
   display: flex;

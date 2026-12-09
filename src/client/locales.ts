@@ -78,7 +78,7 @@ export const switchesZh = {
   'interaction.label': '交互与结构',
   'interaction.hint': '两级「提供商 → 模型」选择器（含原生模型菜单选项槽）、侧栏两列面板网格、珊瑚色「新会话」主按钮、全站过渡动效、去掉 logo 的品牌改版。',
   'appearance.label': '外观主题',
-  'appearance.hint': '暖纸质配色令牌、字体与圆角刻度，以及 composer 输入框的珊瑚色高亮描边。',
+  'appearance.hint': '亮暗配色、字体与圆角刻度，以及输入框的主题色描边。',
 } satisfies Record<string, string>
 
 /** The switch-card namespace key union. */
@@ -91,5 +91,5 @@ export const switchesEn = {
   'interaction.label': 'Interaction and structure',
   'interaction.hint': 'The two-level provider → model picker (with its native model-menu options slot), the two-column sidebar panel grid, the coral New Session button, the site-wide motion layer, and the logo-free brand retouch.',
   'appearance.label': 'Appearance theme',
-  'appearance.hint': 'The warm-paper token palette, its type and radius scale, and the composer input\'s coral highlight ring.',
+  'appearance.hint': 'Light and dark palettes, type and corner radii, and the composer input\'s accent ring.',
 } satisfies Record<SwitchesKey, string>
